@@ -1,0 +1,467 @@
+openapi: 3.0.3
+info:
+  title: Booking Platform API
+  version: 1.0.0
+  description: |
+    Providers publish weekly availability; customers book slots.
+    All timestamps are ISO 8601 in UTC. Provider availability is expressed in the
+    provider's own IANA time zone.
+servers:
+  - url: http://localhost:5080/api
+tags:
+  - name: Auth
+  - name: Providers
+  - name: Availability
+  - name: Bookings
+
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      operationId: register
+      summary: Create an account (customer or provider)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterRequest" }
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      summary: Log in and receive a JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      operationId: getCurrentUser
+      summary: Get the logged-in user
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /providers:
+    get:
+      tags: [Providers]
+      operationId: listProviders
+      summary: List providers (paginated, searchable)
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+        - name: search
+          in: query
+          description: Case-insensitive match on business name
+          schema: { type: string, maxLength: 100 }
+      responses:
+        "200":
+          description: A page of providers
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProviderPage" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+    post:
+      tags: [Providers]
+      operationId: createProviderProfile
+      summary: Create the provider profile for the logged-in provider user
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateProviderRequest" }
+      responses:
+        "201":
+          description: Profile created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Provider" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /providers/{providerId}:
+    get:
+      tags: [Providers]
+      operationId: getProvider
+      summary: Get one provider
+      parameters:
+        - $ref: "#/components/parameters/ProviderId"
+      responses:
+        "200":
+          description: The provider
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Provider" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /providers/{providerId}/availability:
+    get:
+      tags: [Availability]
+      operationId: getAvailability
+      summary: Get a provider's weekly availability rules
+      parameters:
+        - $ref: "#/components/parameters/ProviderId"
+      responses:
+        "200":
+          description: Weekly rules (provider local time)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AvailabilityRule" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Availability]
+      operationId: replaceAvailability
+      summary: Replace all weekly availability rules (owner provider only)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/ProviderId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              maxItems: 50
+              items: { $ref: "#/components/schemas/AvailabilityRule" }
+      responses:
+        "200":
+          description: Saved rules
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AvailabilityRule" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /providers/{providerId}/slots:
+    get:
+      tags: [Availability]
+      operationId: listSlots
+      summary: List bookable slots in a date range
+      description: |
+        Dates are interpreted in the provider's time zone. Range is at most 31 days.
+        Slots in the past or already booked are returned with available=false.
+      parameters:
+        - $ref: "#/components/parameters/ProviderId"
+        - name: from
+          in: query
+          required: true
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          required: true
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Slots in UTC
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Slot" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /bookings:
+    post:
+      tags: [Bookings]
+      operationId: createBooking
+      summary: Book a slot (customers only)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateBookingRequest" }
+      responses:
+        "201":
+          description: Booking confirmed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Booking" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: Slot already booked
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+    get:
+      tags: [Bookings]
+      operationId: listBookings
+      summary: List my bookings (customer) or bookings with me (provider)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+        - name: status
+          in: query
+          schema: { type: string, enum: [confirmed, cancelled] }
+        - name: from
+          in: query
+          description: Only bookings starting at or after this instant
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          description: Only bookings starting before this instant
+          schema: { type: string, format: date-time }
+      responses:
+        "200":
+          description: A page of bookings, soonest first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BookingPage" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /bookings/{bookingId}:
+    get:
+      tags: [Bookings]
+      operationId: getBooking
+      summary: Get one booking (its customer or provider only)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/BookingId"
+      responses:
+        "200":
+          description: The booking
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Booking" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /bookings/{bookingId}/cancel:
+    post:
+      tags: [Bookings]
+      operationId: cancelBooking
+      summary: Cancel a booking (its customer or provider only)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/BookingId"
+      responses:
+        "200":
+          description: Booking cancelled
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Booking" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    PageSize:
+      name: pageSize
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    ProviderId:
+      name: providerId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    BookingId:
+      name: bookingId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  responses:
+    BadRequest:
+      description: Validation failed
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/ProblemDetails" }
+    Unauthorized:
+      description: Missing or invalid token
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/ProblemDetails" }
+    Forbidden:
+      description: Authenticated but not allowed
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/ProblemDetails" }
+    NotFound:
+      description: Resource not found
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/ProblemDetails" }
+    Conflict:
+      description: Conflicts with current state
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/ProblemDetails" }
+
+  schemas:
+    ProblemDetails:
+      type: object
+      description: RFC 7807 error body
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        errors:
+          type: object
+          description: Field name to list of messages (validation errors)
+          additionalProperties:
+            type: array
+            items: { type: string }
+
+    RegisterRequest:
+      type: object
+      required: [email, password, fullName, role]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 8, maxLength: 100 }
+        fullName: { type: string, minLength: 1, maxLength: 100 }
+        role: { type: string, enum: [customer, provider] }
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+
+    AuthResponse:
+      type: object
+      required: [token, expiresAt, user]
+      properties:
+        token: { type: string }
+        expiresAt: { type: string, format: date-time }
+        user: { $ref: "#/components/schemas/User" }
+
+    User:
+      type: object
+      required: [id, email, fullName, role]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        fullName: { type: string }
+        role: { type: string, enum: [customer, provider] }
+
+    CreateProviderRequest:
+      type: object
+      required: [businessName, timeZone]
+      properties:
+        businessName: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: string, maxLength: 1000 }
+        timeZone: { type: string, example: Asia/Kolkata, description: IANA time zone name }
+        slotDurationMinutes: { type: integer, minimum: 5, maximum: 480, default: 30 }
+
+    Provider:
+      type: object
+      required: [id, businessName, timeZone, slotDurationMinutes]
+      properties:
+        id: { type: string, format: uuid }
+        businessName: { type: string }
+        description: { type: string, nullable: true }
+        timeZone: { type: string }
+        slotDurationMinutes: { type: integer }
+
+    ProviderPage:
+      type: object
+      required: [items, page, pageSize, totalCount, totalPages]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Provider" } }
+        page: { type: integer }
+        pageSize: { type: integer }
+        totalCount: { type: integer }
+        totalPages: { type: integer }
+
+    AvailabilityRule:
+      type: object
+      required: [dayOfWeek, startTime, endTime]
+      properties:
+        dayOfWeek: { type: integer, minimum: 0, maximum: 6, description: 0 = Sunday }
+        startTime: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$', example: "09:00" }
+        endTime: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$', example: "17:00" }
+
+    Slot:
+      type: object
+      required: [startAt, endAt, available]
+      properties:
+        startAt: { type: string, format: date-time }
+        endAt: { type: string, format: date-time }
+        available: { type: boolean }
+
+    CreateBookingRequest:
+      type: object
+      required: [providerId, startAt]
+      properties:
+        providerId: { type: string, format: uuid }
+        startAt: { type: string, format: date-time, description: Must match a slot start returned by /slots }
+
+    Booking:
+      type: object
+      required: [id, providerId, providerName, customerId, customerName, startAt, endAt, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        providerId: { type: string, format: uuid }
+        providerName: { type: string }
+        customerId: { type: string, format: uuid }
+        customerName: { type: string }
+        startAt: { type: string, format: date-time }
+        endAt: { type: string, format: date-time }
+        status: { type: string, enum: [confirmed, cancelled] }
+        createdAt: { type: string, format: date-time }
+        cancelledAt: { type: string, format: date-time, nullable: true }
+
+    BookingPage:
+      type: object
+      required: [items, page, pageSize, totalCount, totalPages]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Booking" } }
+        page: { type: integer }
+        pageSize: { type: integer }
+        totalCount: { type: integer }
+        totalPages: { type: integer }
