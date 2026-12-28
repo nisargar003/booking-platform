@@ -1,0 +1,35 @@
+import { Link, Outlet } from 'react-router'
+import { setSession, useSession } from '../auth/session'
+
+export function Layout() {
+  const session = useSession()
+
+  return (
+    <div className="min-h-screen bg-stone-50 text-stone-900">
+      <header className="border-b border-stone-200 bg-white">
+        <nav aria-label="Main" className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3">
+          <Link to="/" className="mr-auto font-semibold text-teal-900">Booking Platform</Link>
+          {session ? (
+            <>
+              {session.user.role === 'customer' && (
+                <Link to="/bookings" className="text-sm font-medium hover:underline">My bookings</Link>
+              )}
+              <span className="hidden min-w-0 truncate sm:inline text-sm text-stone-600">{session.user.fullName}</span>
+              <button type="button" onClick={() => setSession(null)} className="cursor-pointer text-sm font-medium hover:underline">
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="text-sm font-medium hover:underline">Log in</Link>
+              <Link to="/register" className="text-sm font-medium hover:underline">Register</Link>
+            </>
+          )}
+        </nav>
+      </header>
+      <main className="mx-auto max-w-5xl px-4 py-10">
+        <Outlet />
+      </main>
+    </div>
+  )
+}
