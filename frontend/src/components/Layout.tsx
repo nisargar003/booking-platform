@@ -7,12 +7,18 @@ export function Layout() {
   return (
     <div className="min-h-screen bg-stone-50 text-stone-900">
       <header className="border-b border-stone-200 bg-white">
-        <nav aria-label="Main" className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3">
+        <nav aria-label="Main" className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-5 px-4 py-3">
           <Link to="/" className="mr-auto font-semibold text-teal-900">Booking Platform</Link>
           {session ? (
             <>
               {session.user.role === 'customer' && (
                 <Link to="/bookings" className="text-sm font-medium hover:underline">My bookings</Link>
+              )}
+              {session.user.role === 'provider' && (
+                <>
+                  <Link to="/provider/schedule" className="text-sm font-medium hover:underline">Schedule</Link>
+                  <Link to="/provider/availability" className="text-sm font-medium hover:underline">Hours</Link>
+                </>
               )}
               <span className="hidden min-w-0 truncate sm:inline text-sm text-stone-600">{session.user.fullName}</span>
               <button type="button" onClick={() => setSession(null)} className="cursor-pointer text-sm font-medium hover:underline">

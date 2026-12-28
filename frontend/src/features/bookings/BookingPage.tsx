@@ -10,34 +10,37 @@ import { LoadError } from '../../components/LoadError'
 import { NotFoundPage } from '../../components/NotFoundPage'
 import { dangerButton, secondaryButton } from '../../components/styles'
 import { formatDateTime, formatTime, localTimeZone } from '../../lib/dates'
+import { useMyProvider } from '../my-business/myProvider'
 
 type Booking = components['schemas']['Booking']
 
 export function BookingPage() {
   const bookingId = useParams().bookingId!
+  const isProvider = useSession()?.user.role === 'provider'
+  const myProvider = useMyProvider(isProvider)
   const booking = useQuery({
     queryKey: ['booking', bookingId],
     queryFn: () => unwrap(api.GET('/bookings/{bookingId}', { params: { path: { bookingId } } })),
   })
 
-  if (booking.isPending) return <p role="status" className="text-stone-600">Loading booking…</p>
+  if (booking.isPending || (isProvider && myProvider.isPending)) return <p role="status" className="text-stone-600">Loading booking…</p>
   if (booking.error instanceof ApiError && [403, 404].includes(booking.error.status)) {
     return <NotFoundPage title="Booking not found" />
   }
   if (!booking.data) return <LoadError error={booking.error!} onRetry={() => booking.refetch()} />
-  return <BookingDetails key={bookingId} booking={booking.data} />
+  // Providers think in their business's time zone, wherever they are.
+  const zone = myProvider.data?.timeZone ?? localTimeZone()
+  return <BookingDetails key={bookingId} booking={booking.data} zone={zone} isCustomer={!isProvider} />
 }
 
-function BookingDetails({ booking }: { booking: Booking }) {
-  const isCustomer = useSession()?.user.role === 'customer'
-  const zone = localTimeZone()
+function BookingDetails({ booking, zone, isCustomer }: { booking: Booking; zone: string; isCustomer: boolean }) {
   const cancelled = booking.status === 'cancelled'
   const started = Date.parse(booking.startAt) <= Date.now()
 
   const details = [
     ['Date and time', `${formatDateTime(booking.startAt, zone)} – ${formatTime(booking.endAt, zone)}`],
     ['Time zone', zone],
-    ['Customer', booking.customerName],
+    isCustomer ? ['Customer', booking.customerName] : ['Provider', booking.providerName],
     ['Status', cancelled ? 'Cancelled' : 'Confirmed'],
     ['Booked on', formatDateTime(booking.createdAt, zone)],
     ...(booking.cancelledAt ? [['Cancelled on', formatDateTime(booking.cancelledAt, zone)]] : []),
@@ -45,8 +48,10 @@ function BookingDetails({ booking }: { booking: Booking }) {
 
   return (
     <>
-      {isCustomer && <Link to="/bookings" className="text-sm text-teal-800 underline">My bookings</Link>}
-      <h1 className="mt-3 text-2xl font-semibold wrap-anywhere">{booking.providerName}</h1>
+      <Link to={isCustomer ? '/bookings' : '/provider/schedule'} className="text-sm text-teal-800 underline">
+        {isCustomer ? 'My bookings' : 'Schedule'}
+      </Link>
+      <h1 className="mt-3 text-2xl font-semibold wrap-anywhere">{isCustomer ? booking.providerName : booking.customerName}</h1>
       <dl className="mt-5 grid gap-x-8 gap-y-1 sm:grid-cols-[max-content_1fr] sm:gap-y-3">
         {details.map(([label, value]) => (
           <div key={label} className="mb-3 sm:contents">
@@ -86,7 +91,7 @@ function CancelBooking({ booking, canCancel }: { booking: Booking; canCancel: bo
   return (
     <div className="mt-6 max-w-md space-y-3">
       {cancel.isSuccess && (
-        <p role="status" className="rounded-md bg-teal-50 px-3 py-2 text-teal-900">Your booking has been cancelled.</p>
+        <p role="status" className="rounded-md bg-teal-50 px-3 py-2 text-teal-900">The booking has been cancelled.</p>
       )}
       <FormError message={cancel.error ? errorMessage(cancel.error) : undefined} />
       {canCancel && (asking ? (

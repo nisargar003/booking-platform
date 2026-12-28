@@ -17,5 +17,7 @@ export function GuestOnly({ children }: { children: ReactNode }) {
   const session = useSession()
   const location = useLocation()
 
-  return session ? <Navigate to={location.state?.from ?? '/'} replace /> : children
+  if (!session) return children
+  const home = session.user.role === 'provider' ? '/provider/schedule' : '/'
+  return <Navigate to={location.state?.from ?? home} replace />
 }

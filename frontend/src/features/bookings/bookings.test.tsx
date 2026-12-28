@@ -72,7 +72,7 @@ test('cancels a booking after asking', async () => {
 
   await user.click(cancelButton()!)
   await user.click(screen.getByRole('button', { name: 'Yes, cancel it' }))
-  expect(await screen.findByRole('status')).toHaveTextContent('Your booking has been cancelled.')
+  expect(await screen.findByRole('status')).toHaveTextContent('The booking has been cancelled.')
   expect(screen.getByText('Cancelled on')).toBeVisible()
   expect(cancelButton()).not.toBeInTheDocument()
 })

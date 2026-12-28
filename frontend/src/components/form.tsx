@@ -1,22 +1,22 @@
-import { type ComponentProps, useId } from 'react'
-import { primaryButton } from './styles'
+import { type ComponentProps, type ReactNode, useId } from 'react'
+import { inputStyle, primaryButton } from './styles'
 
-type FieldProps = ComponentProps<'input'> & { label: string; hint?: string; error?: string }
+type Labelled = { label: string; hint?: string; error?: string }
+type ControlProps = { id: string; 'aria-invalid'?: true; 'aria-describedby'?: string; className: string }
 
-export function Field({ label, hint, error, ...input }: FieldProps) {
+function Labelled({ label, hint, error, children }: Labelled & { children: (control: ControlProps) => ReactNode }) {
   const id = useId()
   const note = error ?? hint
 
   return (
     <div>
       <label htmlFor={id} className="block text-sm font-medium">{label}</label>
-      <input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={note ? `${id}-note` : undefined}
-        className="mt-1 w-full rounded-md border border-stone-400 bg-white px-3 py-2 focus:outline-2 focus:outline-offset-1 focus:outline-teal-700 aria-invalid:border-red-700"
-        {...input}
-      />
+      {children({
+        id,
+        'aria-invalid': error ? true : undefined,
+        'aria-describedby': note ? `${id}-note` : undefined,
+        className: `mt-1 w-full ${inputStyle}`,
+      })}
       {note && (
         <p id={`${id}-note`} className={`mt-1 text-sm ${error ? 'text-red-700' : 'text-stone-600'}`}>
           {note}
@@ -24,6 +24,18 @@ export function Field({ label, hint, error, ...input }: FieldProps) {
       )}
     </div>
   )
+}
+
+export function Field({ label, hint, error, ...input }: Labelled & ComponentProps<'input'>) {
+  return <Labelled {...{ label, hint, error }}>{(control) => <input {...control} {...input} />}</Labelled>
+}
+
+export function TextAreaField({ label, hint, error, ...textarea }: Labelled & ComponentProps<'textarea'>) {
+  return <Labelled {...{ label, hint, error }}>{(control) => <textarea {...control} {...textarea} />}</Labelled>
+}
+
+export function SelectField({ label, hint, error, ...select }: Labelled & ComponentProps<'select'>) {
+  return <Labelled {...{ label, hint, error }}>{(control) => <select {...control} {...select} />}</Labelled>
 }
 
 export function SubmitButton({ pending, children }: { pending: boolean; children: string }) {

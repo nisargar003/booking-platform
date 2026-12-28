@@ -8,3 +8,6 @@ export const secondaryButton =
 
 export const dangerButton =
   `cursor-pointer rounded-md bg-red-700 px-3 py-2 text-sm font-medium text-white hover:bg-red-800 ${focus} disabled:cursor-wait disabled:opacity-60`
+
+export const inputStyle =
+  'rounded-md border border-stone-400 bg-white px-3 py-2 focus:outline-2 focus:outline-offset-1 focus:outline-teal-700 aria-invalid:border-red-700'

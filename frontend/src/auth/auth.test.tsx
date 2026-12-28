@@ -50,12 +50,14 @@ async function register(user: UserEvent) {
   await user.click(screen.getByRole('button', { name: 'Create account' }))
 }
 
-test('registers a provider', async () => {
-  const api = stubApi({ 'POST /auth/register': [201, makeSession('provider')] })
+test('registers a provider and starts their setup', async () => {
+  const api = stubApi({
+    'POST /auth/register': [201, makeSession('provider')],
+    'GET /providers/me': [404, { status: 404 }],
+  })
   await register(show('/register'))
 
-  expect(await screen.findByText('Asha Rao')).toBeVisible()
-  expect(screen.getByRole('heading', { name: 'Find a provider' })).toBeVisible()
+  expect(await screen.findByRole('heading', { name: 'Set up your business' })).toBeVisible()
   expect(await api.requests('POST', '/auth/register')[0]!.json()).toEqual({
     email: 'asha@example.test', password: 'long-enough', fullName: 'Asha Rao', role: 'provider',
   })
