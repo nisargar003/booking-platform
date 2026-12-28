@@ -107,6 +107,26 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "409": { $ref: "#/components/responses/Conflict" }
 
+  /providers/me:
+    get:
+      tags: [Providers]
+      operationId: getMyProviderProfile
+      summary: Get the logged-in provider user's own profile
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: The provider profile
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Provider" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404":
+          description: The user has not created a profile yet
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/ProblemDetails" }
+
   /providers/{providerId}:
     get:
       tags: [Providers]

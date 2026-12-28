@@ -71,6 +71,16 @@ public class ProvidersController(AppDbContext db) : ControllerBase
         return CreatedAtAction(nameof(Get), new { providerId = provider.Id }, await FindDto(provider.Id));
     }
 
+    [Authorize(Roles = "provider")]
+    [HttpGet("me")]
+    public async Task<IActionResult> GetMine()
+    {
+        var userId = User.UserId();
+        var provider = await db.Providers.Where(p => p.UserId == userId)
+            .Select(ProviderDto.Projection).SingleOrDefaultAsync();
+        return provider is null ? NotFound() : Ok(provider);
+    }
+
     [HttpGet("{providerId:guid}")]
     public async Task<IActionResult> Get(Guid providerId) =>
         await FindDto(providerId) is { } provider ? Ok(provider) : NotFound();

@@ -35,6 +35,21 @@ public class ProviderTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task Providers_can_find_their_own_profile()
+    {
+        const string url = "/api/providers/me";
+        var (client, provider) = await api.SignUpProvider();
+        Assert.Equal(provider, await (await client.GetAsync(url)).Read<ProviderDto>(HttpStatusCode.OK));
+
+        var (withoutProfile, _) = await api.SignUp("provider");
+        await (await withoutProfile.GetAsync(url)).Expect(HttpStatusCode.NotFound);
+
+        var (customer, _) = await api.SignUp("customer");
+        await (await customer.GetAsync(url)).Expect(HttpStatusCode.Forbidden);
+        await (await api.CreateClient().GetAsync(url)).Expect(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
     public async Task Customers_cannot_create_a_profile()
     {
         var (client, _) = await api.SignUp("customer");
