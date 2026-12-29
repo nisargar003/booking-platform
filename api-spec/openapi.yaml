@@ -33,6 +33,7 @@ paths:
               schema: { $ref: "#/components/schemas/AuthResponse" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
 
   /auth/login:
     post:
@@ -52,6 +53,7 @@ paths:
               schema: { $ref: "#/components/schemas/AuthResponse" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
 
   /auth/me:
     get:
@@ -359,6 +361,17 @@ components:
       schema: { type: string, format: uuid }
 
   responses:
+    TooManyRequests:
+      description: |
+        Too many attempts. Login and register share a per-IP limit, and an email's
+        logins pause after repeated wrong passwords.
+      headers:
+        Retry-After:
+          description: Seconds to wait
+          schema: { type: integer }
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/ProblemDetails" }
     BadRequest:
       description: Validation failed
       content:

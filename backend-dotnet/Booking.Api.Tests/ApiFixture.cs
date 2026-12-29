@@ -42,6 +42,8 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", _db.GetConnectionString());
         builder.UseSetting("Jwt:Key", "test-only-signing-key-0123456789-0123456789");
+        // Tests share one address and register many users; RateLimitTests lowers this again.
+        builder.UseSetting("RateLimits:AuthPerMinute", "100000");
     }
 
     public static string NewEmail() => $"{Guid.NewGuid():N}@example.test";

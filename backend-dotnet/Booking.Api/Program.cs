@@ -20,6 +20,8 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .AllowAnyMethod()));
 
 builder.Services.AddSingleton<TokenService>();
+builder.Services.AddSingleton<LoginAttempts>();
+builder.Services.AddAuthRateLimit();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o =>
     {
@@ -45,6 +47,7 @@ else
     app.UseHttpsRedirection();
 
 app.UseCors();
+app.UseRateLimiter(); // after CORS, so the frontend can read a 429
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

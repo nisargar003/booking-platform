@@ -110,10 +110,14 @@ docker compose up -d
 | `ConnectionStrings:Default` | API | None, required |
 | `Jwt:Key` | API | None, required; at least 32 characters |
 | `Cors:Origins` | API | `http://localhost:5173` |
+| `RateLimits:AuthPerMinute` | API | 10 logins and registrations a minute from each IP address |
+| `RateLimits:FailedLogins` | API | 10 wrong passwords for one email, then logins pause |
+| `RateLimits:LockoutSeconds` | API | 900 |
 | `VITE_API_URL` | Frontend | `http://localhost:5080/api` |
 
 ## Common problems
 
 - **The API can't connect to the database:** check that Docker Desktop is running, then run `docker compose up -d`.
 - **Port 5432, 5080 or 5173 is in use:** stop the other program using it. The frontend won't switch ports, because the API only accepts requests from 5173.
+- **"Too many attempts":** wait the time shown. Restarting the API also clears it.
 - **You're asked to log in again:** logins last two hours.
