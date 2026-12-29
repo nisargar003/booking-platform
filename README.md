@@ -88,6 +88,24 @@ Type-check and build the frontend for production:
 npm --prefix frontend run build
 ```
 
+## Deploying
+
+The `Dockerfile` builds one container that serves both the app and the API on port 8080. Nothing is deployed automatically.
+
+```powershell
+docker build -t booking-platform .
+```
+
+On the server:
+
+1. Set `ConnectionStrings__Default` and `Jwt__Key` in the host's secret settings, with new values (two underscores stand for `:`).
+2. Before each new version, update the database: run the container with the argument `migrate`.
+3. Put HTTPS in front of the container, and have the host check `/health`, which answers `503` if the database is unreachable.
+
+Before going live behind a proxy, the API still needs to be told to read visitors' real IP addresses, or everyone shares one login limit.
+
+GitHub runs the tests and builds the container on every push to `main` and on pull requests.
+
 ## Making changes
 
 **API:** update `api-spec/openapi.yaml` first, then regenerate the frontend's types:

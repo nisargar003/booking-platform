@@ -1,0 +1,22 @@
+# Send the build only what it needs.
+*
+!frontend
+!backend-dotnet/Booking.Api
+!db
+
+**/node_modules
+**/dist
+**/bin
+**/obj
+**/.vs
+**/*.user
+
+# Never put local settings or secrets in the image.
+**/appsettings.Development.json
+**/appsettings.*.local.json
+**/secrets.json
+**/.env
+**/.env.*
+**/*.pfx
+**/*.pem
+**/*.key

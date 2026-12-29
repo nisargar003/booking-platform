@@ -22,6 +22,7 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
 builder.Services.AddSingleton<TokenService>();
 builder.Services.AddSingleton<LoginAttempts>();
 builder.Services.AddAuthRateLimit();
+builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o =>
     {
@@ -56,10 +57,16 @@ if (app.Environment.IsDevelopment())
 else
     app.UseHttpsRedirection();
 
+// The built frontend, when it has been copied into wwwroot (see the Dockerfile).
+app.UseStaticFiles();
 app.UseCors();
 app.UseRateLimiter(); // after CORS, so the frontend can read a 429
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHealthChecks("/health");
+// Page addresses such as /bookings load the frontend; unknown API addresses must not.
+app.MapFallback("/api/{**path}", () => Results.NotFound());
+app.MapFallbackToFile("index.html");
 
 app.Run();
