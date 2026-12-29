@@ -8,7 +8,8 @@ export function Layout() {
     <div className="min-h-screen bg-stone-50 text-stone-900">
       <header className="border-b border-stone-200 bg-white">
         <nav aria-label="Main" className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-5 px-4 py-3">
-          <Link to="/" className="mr-auto font-semibold text-teal-900">Booking Platform</Link>
+          {/* A provider's links don't fit beside the name on a phone, so they get their own row. */}
+          <Link to="/" className={`mr-auto font-semibold text-teal-900 ${session?.user.role === 'provider' ? 'w-full sm:w-auto' : ''}`}>Booking Platform</Link>
           {session ? (
             <>
               {session.user.role === 'customer' && (
@@ -18,6 +19,7 @@ export function Layout() {
                 <>
                   <Link to="/provider/schedule" className="text-sm font-medium hover:underline">Schedule</Link>
                   <Link to="/provider/availability" className="text-sm font-medium hover:underline">Hours</Link>
+                  <Link to="/provider/profile" className="text-sm font-medium hover:underline">Business</Link>
                 </>
               )}
               <span className="hidden min-w-0 truncate sm:inline text-sm text-stone-600">{session.user.fullName}</span>

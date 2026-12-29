@@ -141,6 +141,31 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Provider" }
         "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Providers]
+      operationId: updateProviderProfile
+      summary: Replace the provider profile (owner provider only)
+      description: |
+        Existing bookings keep their start and end times. Weekly hours are local times,
+        so changing timeZone moves future slots.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/ProviderId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateProviderRequest" }
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Provider" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
 
   /providers/{providerId}/availability:
     get:
@@ -417,6 +442,15 @@ components:
         description: { type: string, maxLength: 1000 }
         timeZone: { type: string, example: Asia/Kolkata, description: IANA time zone name }
         slotDurationMinutes: { type: integer, minimum: 5, maximum: 480, default: 30 }
+
+    UpdateProviderRequest:
+      type: object
+      required: [businessName, timeZone, slotDurationMinutes]
+      properties:
+        businessName: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: string, maxLength: 1000, description: Omit to remove it }
+        timeZone: { type: string, example: Asia/Kolkata, description: IANA time zone name }
+        slotDurationMinutes: { type: integer, minimum: 5, maximum: 480 }
 
     Provider:
       type: object

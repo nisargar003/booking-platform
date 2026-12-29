@@ -3,7 +3,7 @@
 Appointment booking app: React + TypeScript frontend with an ASP.NET Core API and PostgreSQL.
 
 - **Customers** search for providers, book a free slot, and view or cancel their bookings.
-- **Providers** create a business profile, set weekly hours, and view or cancel bookings in their schedule.
+- **Providers** create and edit a business profile, set weekly hours, and view or cancel bookings in their schedule.
 
 ## Project layout
 

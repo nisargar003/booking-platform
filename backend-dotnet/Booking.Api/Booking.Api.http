@@ -70,6 +70,18 @@ Content-Type: application/json
 GET {{host}}/providers/me
 Authorization: Bearer {{providerLogin.response.body.$.token}}
 
+### Edit the profile (send every field; leaving out description removes it)
+PUT {{host}}/providers/{{myProvider.response.body.$.id}}
+Authorization: Bearer {{providerLogin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "businessName": "Sample Clinic",
+  "description": "Edited from Booking.Api.http",
+  "timeZone": "Asia/Kolkata",
+  "slotDurationMinutes": 30
+}
+
 ### Replace the weekly hours (0 = Sunday; times are in the provider's time zone)
 PUT {{host}}/providers/{{myProvider.response.body.$.id}}/availability
 Authorization: Bearer {{providerLogin.response.body.$.token}}

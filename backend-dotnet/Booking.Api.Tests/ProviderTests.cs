@@ -50,6 +50,64 @@ public class ProviderTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task The_owner_can_edit_their_profile()
+    {
+        var (client, provider) = await api.SignUpProvider();
+        var url = $"/api/providers/{provider.Id}";
+        var expected = provider with
+        {
+            BusinessName = "New name", Description = "About us", TimeZone = "Europe/London", SlotDurationMinutes = 60
+        };
+
+        var saved = await client.PutAsJsonAsync(url, new
+        {
+            businessName = "  New name ", description = "About us", timeZone = "Europe/London", slotDurationMinutes = 60
+        });
+        Assert.Equal(expected, await saved.Read<ProviderDto>(HttpStatusCode.OK));
+        Assert.Equal(expected, await (await api.CreateClient().GetAsync(url)).Read<ProviderDto>(HttpStatusCode.OK));
+
+        // Slots follow the new zone and length: 09:00-11:00 in London is two hour-long slots.
+        var slots = await (await api.CreateClient().GetAsync($"{url}/slots?from=2027-01-04&to=2027-01-04"))
+            .Read<SlotDto[]>(HttpStatusCode.OK);
+        Assert.Equal(2, slots.Length);
+        Assert.Equal(DateTimeOffset.Parse("2027-01-04T09:00:00Z"), slots[0].StartAt);
+
+        var cleared = await client.PutAsJsonAsync(url,
+            new { businessName = "New name", timeZone = "Europe/London", slotDurationMinutes = 60 });
+        Assert.Null((await cleared.Read<ProviderDto>(HttpStatusCode.OK)).Description);
+    }
+
+    [Theory]
+    [InlineData("", "UTC", 30)]
+    [InlineData("Clinic", "India Standard Time", 30)]
+    [InlineData("Clinic", "UTC", 481)]
+    [InlineData("Clinic", "UTC", null)]
+    public async Task Edit_rejects_invalid_input(string businessName, string timeZone, int? slotDurationMinutes)
+    {
+        var (client, provider) = await api.SignUpProvider();
+        var response = await client.PutAsJsonAsync($"/api/providers/{provider.Id}",
+            new { businessName, timeZone, slotDurationMinutes });
+        await response.Expect(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Only_the_owner_can_edit_a_profile()
+    {
+        var (_, provider) = await api.SignUpProvider();
+        var (other, _) = await api.SignUpProvider();
+        var (customer, _) = await api.SignUp("customer");
+        var url = $"/api/providers/{provider.Id}";
+        var body = new { businessName = "Taken over", timeZone = "UTC", slotDurationMinutes = 30 };
+
+        await (await other.PutAsJsonAsync(url, body)).Expect(HttpStatusCode.Forbidden);
+        await (await customer.PutAsJsonAsync(url, body)).Expect(HttpStatusCode.Forbidden);
+        await (await api.CreateClient().PutAsJsonAsync(url, body)).Expect(HttpStatusCode.Unauthorized);
+        await (await other.PutAsJsonAsync($"/api/providers/{Guid.NewGuid()}", body))
+            .Expect(HttpStatusCode.NotFound);
+        Assert.Equal(provider, await (await other.GetAsync(url)).Read<ProviderDto>(HttpStatusCode.OK));
+    }
+
+    [Fact]
     public async Task Customers_cannot_create_a_profile()
     {
         var (client, _) = await api.SignUp("customer");

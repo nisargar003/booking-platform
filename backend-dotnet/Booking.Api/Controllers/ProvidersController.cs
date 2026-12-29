@@ -38,12 +38,7 @@ public class ProvidersController(AppDbContext db) : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create(CreateProviderRequest req)
     {
-        // Windows also resolves its own zone names, which the spec does not allow.
-        if (!TimeZoneInfo.TryFindSystemTimeZoneById(req.TimeZone, out var tz) || !tz.HasIanaId)
-        {
-            ModelState.AddModelError(nameof(req.TimeZone), "Must be an IANA time zone name, e.g. Asia/Kolkata.");
-            return ValidationProblem();
-        }
+        if (!IsIanaTimeZone(req.TimeZone)) return InvalidTimeZone();
 
         var userId = User.UserId();
         if (await db.Providers.AnyAsync(p => p.UserId == userId))
@@ -84,6 +79,25 @@ public class ProvidersController(AppDbContext db) : ControllerBase
     [HttpGet("{providerId:guid}")]
     public async Task<IActionResult> Get(Guid providerId) =>
         await FindDto(providerId) is { } provider ? Ok(provider) : NotFound();
+
+    [Authorize(Roles = "provider")]
+    [HttpPut("{providerId:guid}")]
+    public async Task<IActionResult> Update(Guid providerId, UpdateProviderRequest req)
+    {
+        if (!IsIanaTimeZone(req.TimeZone)) return InvalidTimeZone();
+
+        var provider = await db.Providers.FindAsync(providerId);
+        if (provider is null) return NotFound();
+        if (provider.UserId != User.UserId()) return Forbid();
+
+        provider.BusinessName = req.BusinessName.Trim();
+        provider.Description = req.Description;
+        provider.TimeZone = req.TimeZone;
+        provider.SlotDurationMinutes = req.SlotDurationMinutes!.Value;
+        await db.SaveChangesAsync();
+
+        return Ok(await FindDto(providerId));
+    }
 
     [HttpGet("{providerId:guid}/availability")]
     public async Task<IActionResult> GetAvailability(Guid providerId)
@@ -174,6 +188,17 @@ public class ProvidersController(AppDbContext db) : ControllerBase
 
     private ObjectResult ProfileExists() =>
         Problem("You already have a provider profile.", statusCode: 409);
+
+    // Windows also resolves its own zone names, which the spec does not allow.
+    private static bool IsIanaTimeZone(string id) =>
+        TimeZoneInfo.TryFindSystemTimeZoneById(id, out var tz) && tz.HasIanaId;
+
+    private ActionResult InvalidTimeZone()
+    {
+        ModelState.AddModelError(nameof(CreateProviderRequest.TimeZone),
+            "Must be an IANA time zone name, e.g. Asia/Kolkata.");
+        return ValidationProblem();
+    }
 
     private static TimeOnly ParseTime(string value) =>
         TimeOnly.ParseExact(value, "HH:mm", CultureInfo.InvariantCulture);

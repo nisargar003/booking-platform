@@ -99,7 +99,12 @@ export interface paths {
         };
         /** Get one provider */
         get: operations["getProvider"];
-        put?: never;
+        /**
+         * Replace the provider profile (owner provider only)
+         * @description Existing bookings keep their start and end times. Weekly hours are local times,
+         *     so changing timeZone moves future slots.
+         */
+        put: operations["updateProviderProfile"];
         post?: never;
         delete?: never;
         options?: never;
@@ -250,6 +255,17 @@ export interface components {
              */
             timeZone: string;
             /** @default 30 */
+            slotDurationMinutes: number;
+        };
+        UpdateProviderRequest: {
+            businessName: string;
+            /** @description Omit to remove it */
+            description?: string;
+            /**
+             * @description IANA time zone name
+             * @example Asia/Kolkata
+             */
+            timeZone: string;
             slotDurationMinutes: number;
         };
         Provider: {
@@ -556,6 +572,36 @@ export interface operations {
                     "application/json": components["schemas"]["Provider"];
                 };
             };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateProviderProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                providerId: components["parameters"]["ProviderId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProviderRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated profile */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Provider"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
         };
     };

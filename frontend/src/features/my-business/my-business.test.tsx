@@ -55,6 +55,48 @@ test('a provider with a profile skips setup', async () => {
   expect(await screen.findByRole('link', { name: 'Check your weekly hours' })).toBeVisible()
 })
 
+test('edits the business profile', async () => {
+  let saved = { ...provider, description: 'Teeth' }
+  const api = stubApi({
+    'GET /providers/me': () => [200, saved],
+    'PUT /providers/p1': () => {
+      saved = { ...saved, businessName: 'Lotus Smiles' }
+      return [200, saved]
+    },
+  })
+  const user = show('/provider/profile')
+  const name = await screen.findByLabelText('Business name')
+  expect(name).toHaveValue('Lotus Dental')
+  expect(screen.getByLabelText('Description (optional)')).toHaveValue('Teeth')
+  expect(screen.getByLabelText('Time zone')).toHaveValue('Pacific/Auckland')
+  expect(screen.getByLabelText('Appointment length (minutes)')).toHaveValue(30)
+
+  await user.clear(name)
+  await user.type(name, 'Lotus Smiles')
+  await user.clear(screen.getByLabelText('Description (optional)'))
+  await user.click(screen.getByRole('button', { name: 'Save changes' }))
+  expect(await screen.findByRole('status')).toHaveTextContent('Your changes are saved.')
+  expect(await api.requests('PUT', '/providers/p1')[0]!.json()).toEqual({
+    businessName: 'Lotus Smiles', timeZone: 'Pacific/Auckland', slotDurationMinutes: 30,
+  })
+
+  // The message goes away once there are new unsaved changes.
+  await user.type(name, '!')
+  expect(screen.queryByRole('status')).not.toBeInTheDocument()
+})
+
+test('keeps unsaved profile changes when saving fails', async () => {
+  stubApi({
+    ...mine,
+    'PUT /providers/p1': [400, { status: 400, errors: { TimeZone: ['Must be an IANA time zone name.'] } }],
+  })
+  const user = show('/provider/profile')
+  await user.type(await screen.findByLabelText('Business name'), ' Two')
+  await user.click(screen.getByRole('button', { name: 'Save changes' }))
+  expect(await screen.findByText('Must be an IANA time zone name.')).toBeVisible()
+  expect(screen.getByLabelText('Business name')).toHaveValue('Lotus Dental Two')
+})
+
 test('edits and saves weekly hours', async () => {
   const saved = [
     { dayOfWeek: 1, startTime: '09:00', endTime: '12:00' },

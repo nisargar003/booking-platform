@@ -10,6 +10,12 @@ public record CreateProviderRequest(
     [Required] string TimeZone,
     [Range(5, 480)] int SlotDurationMinutes = 30);
 
+public record UpdateProviderRequest(
+    [Required, MaxLength(120)] string BusinessName,
+    [MaxLength(1000)] string? Description,
+    [Required] string TimeZone,
+    [Required, Range(5, 480)] int? SlotDurationMinutes);
+
 public class ProviderListQuery : PageQuery
 {
     [MaxLength(100)] public string? Search { get; set; }
