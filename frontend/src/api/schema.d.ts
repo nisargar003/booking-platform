@@ -195,7 +195,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Cancel a booking (its customer or provider only) */
+        /**
+         * Cancel a booking (its customer or provider only)
+         * @description Returns 409 if the booking is already cancelled or has already started.
+         */
         post: operations["cancelBooking"];
         delete?: never;
         options?: never;
