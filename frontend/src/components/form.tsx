@@ -48,6 +48,6 @@ export function SubmitButton({ pending, children }: { pending: boolean; children
 
 export function FormError({ message }: { message?: string }) {
   return message
-    ? <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">{message}</p>
+    ? <p role="alert" className="rounded-2xl bg-red-50 px-3 py-2 text-sm text-red-800">{message}</p>
     : null
 }

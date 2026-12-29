@@ -5,6 +5,7 @@ import { api } from '../api/client'
 import { ApiError, errorMessage, unwrap } from '../api/errors'
 import type { components } from '../api/schema'
 import { Field, FormError, SubmitButton } from '../components/form'
+import { AuthShell } from './AuthShell'
 import { type Role, setSession } from './session'
 
 const roles: { value: Role; label: string; description: string }[] = [
@@ -32,15 +33,14 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto max-w-sm">
-      <h1 className="text-2xl font-semibold">Create an account</h1>
+    <AuthShell title="Join bookly">
       <form onSubmit={submit} className="mt-6 space-y-4">
         <FormError message={register.error ? errorMessage(register.error) : undefined} />
         <fieldset>
           <legend className="text-sm font-medium">Account type</legend>
           <div className="mt-1 space-y-2">
             {roles.map((role) => (
-              <label key={role.value} className="flex cursor-pointer items-center gap-3 rounded-md border border-stone-400 bg-white px-3 py-2 has-checked:border-teal-800 has-checked:bg-teal-50">
+              <label key={role.value} className="flex cursor-pointer items-center gap-3 rounded-2xl border border-stone-400 bg-white px-3 py-2 has-checked:border-teal-800 has-checked:bg-teal-50">
                 <input type="radio" name="role" value={role.value} defaultChecked={role.value === 'customer'} className="accent-teal-800" />
                 <span>
                   <span className="block font-medium">{role.label}</span>
@@ -50,15 +50,15 @@ export function RegisterPage() {
             ))}
           </div>
         </fieldset>
-        <Field label="Full name" name="fullName" autoComplete="name" required maxLength={100} error={fields.fullName} />
-        <Field label="Email" name="email" type="email" autoComplete="email" required maxLength={254} error={fields.email} />
-        <Field label="Password" name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={100} hint="At least 8 characters" error={fields.password} />
-        <SubmitButton pending={register.isPending}>Create account</SubmitButton>
+        <Field label="Full name" name="fullName" autoComplete="name" placeholder="Your name" required maxLength={100} error={fields.fullName} />
+        <Field label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required maxLength={254} error={fields.email} />
+        <Field label="Password" name="password" type="password" autoComplete="new-password" placeholder="Create a password" required minLength={8} maxLength={100} hint="At least 8 characters" error={fields.password} />
+        <SubmitButton pending={register.isPending}>Register</SubmitButton>
       </form>
-      <p className="mt-6 text-sm text-stone-600">
+      <p className="mt-4 text-center text-sm">
         Already have an account?{' '}
-        <Link to="/login" state={location.state} className="font-medium text-teal-800 underline">Log in</Link>
+        <Link to="/login" state={location.state} className="font-medium text-link underline">Log in</Link>
       </p>
-    </div>
+    </AuthShell>
   )
 }

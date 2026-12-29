@@ -73,13 +73,13 @@ export function BookingList({ title, zone, zoneNote, nameOf, whenNothingUpcoming
             <p>
               {data.totalCount > 0 ? 'There are no more bookings.' : views[view].empty}{' '}
               {data.totalCount > 0
-                ? <Link to={`?view=${view}`} className="font-medium text-teal-800 underline">Go to the first page</Link>
+                ? <Link to={`?view=${view}`} className="font-medium text-link underline">Go to the first page</Link>
                 : view === 'upcoming' && whenNothingUpcoming}
             </p>
           ) : (
             <>
               <p className="text-sm text-stone-600">{zoneNote}</p>
-              <ul className="mt-3 divide-y divide-stone-200 rounded-lg border border-stone-300 bg-white">
+              <ul className="mt-3 divide-y divide-stone-200 rounded-2xl border border-stone-300 bg-white">
                 {data.items.map((booking) => (
                   <li key={booking.id} className="relative p-4 hover:bg-stone-50">
                     <Link to={`/bookings/${booking.id}`} className="font-semibold wrap-anywhere after:absolute after:inset-0">

@@ -102,17 +102,17 @@ export function SlotPicker({ provider }: { provider: Provider }) {
       ))}
 
       {/* Stays on screen, so the result is visible from any slot in the list. */}
-      <div className="sticky bottom-4 mt-8 rounded-lg shadow-lg">
+      <div className="sticky bottom-4 mt-8 rounded-2xl shadow-lg">
         {booking.data && (
-          <div role="status" className="rounded-lg border border-teal-700 bg-teal-50 p-4">
+          <div role="status" className="rounded-2xl border border-teal-700 bg-teal-50 p-4">
             <p className="font-semibold text-teal-900">Your booking is confirmed</p>
             <p>{describe(booking.data.startAt)}</p>
-            <Link to={`/bookings/${booking.data.id}`} className="mt-1 inline-block font-medium text-teal-800 underline">View booking</Link>
+            <Link to={`/bookings/${booking.data.id}`} className="mt-1 inline-block font-medium text-link underline">View booking</Link>
           </div>
         )}
         <FormError message={booking.error ? errorMessage(booking.error) : undefined} />
         {selected && !slots.error && (
-          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-stone-300 bg-white p-4">
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-stone-300 bg-white p-4">
             <p className="mr-auto">{describe(selected.startAt)}</p>
             {isCustomer ? (
               <button type="button" className={primaryButton} disabled={booking.isPending} onClick={() => booking.mutate(selected.startAt)}>

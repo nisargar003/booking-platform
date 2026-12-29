@@ -16,6 +16,8 @@ import { ProviderPage } from './features/providers/ProviderPage'
 export function AppRoutes() {
   return (
     <Routes>
+      <Route path="login" element={<GuestOnly><LoginPage /></GuestOnly>} />
+      <Route path="register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
       <Route element={<Layout />}>
         <Route index element={<ProviderListPage />} />
         <Route path="providers/:providerId" element={<ProviderPage />} />
@@ -25,8 +27,6 @@ export function AppRoutes() {
         <Route path="provider/schedule" element={<RequireAuth role="provider"><SchedulePage /></RequireAuth>} />
         <Route path="provider/availability" element={<RequireAuth role="provider"><AvailabilityPage /></RequireAuth>} />
         <Route path="provider/profile" element={<RequireAuth role="provider"><ProfilePage /></RequireAuth>} />
-        <Route path="login" element={<GuestOnly><LoginPage /></GuestOnly>} />
-        <Route path="register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

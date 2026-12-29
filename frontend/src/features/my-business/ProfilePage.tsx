@@ -33,7 +33,7 @@ function EditProfile({ provider }: { provider: Provider }) {
     <ProfileForm profile={provider} onSubmit={save.mutate} onChange={() => save.isSuccess && save.reset()}
       pending={save.isPending} error={save.error} submitLabel="Save changes">
       {save.isSuccess && (
-        <p role="status" className="rounded-md bg-teal-50 px-3 py-2 text-teal-900">
+        <p role="status" className="rounded-2xl bg-teal-50 px-3 py-2 text-teal-900">
           Your changes are saved.{' '}
           <Link to={`/providers/${provider.id}`} className="font-medium underline">See what customers see</Link>
         </p>

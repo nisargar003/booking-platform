@@ -82,7 +82,7 @@ function HoursForm({ provider, saved }: { provider: Provider; saved: Rule[] }) {
 
   return (
     <form onSubmit={submit} noValidate className="mt-6 max-w-2xl">
-      <fieldset disabled={save.isPending} className="divide-y divide-stone-200 rounded-lg border border-stone-300 bg-white">
+      <fieldset disabled={save.isPending} className="divide-y divide-stone-200 rounded-2xl border border-stone-300 bg-white">
         {weekDays.map(({ day, name }) => {
           const dayRows = rows.filter((r) => r.dayOfWeek === day)
           const error = showErrors ? errorFor(day) : undefined
@@ -119,7 +119,7 @@ function HoursForm({ provider, saved }: { provider: Provider; saved: Rule[] }) {
       <div className="mt-4 space-y-3">
         <FormError message={save.error ? errorMessage(save.error) : undefined} />
         {save.isSuccess && (
-          <p role="status" className="rounded-md bg-teal-50 px-3 py-2 text-teal-900">
+          <p role="status" className="rounded-2xl bg-teal-50 px-3 py-2 text-teal-900">
             Your hours are saved.{' '}
             <Link to={`/providers/${provider.id}`} className="font-medium underline">See what customers see</Link>
           </p>

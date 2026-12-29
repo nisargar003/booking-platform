@@ -1,1 +1,23 @@
 @import 'tailwindcss';
+
+/* The bookly theme. The app's teal and stone classes take these colours. */
+@theme {
+  --color-teal-50: #e4f2ec;
+  --color-teal-700: #2b6455;
+  --color-teal-800: #183e36;
+  --color-teal-900: #11302a;
+
+  --color-stone-50: #fdf1ea;
+  --color-stone-100: #f9e7dc;
+  --color-stone-200: #f0ddd2;
+  --color-stone-300: #e5d0c4;
+  --color-stone-400: #c3ada0;
+  --color-stone-600: #5d6a65;
+  --color-stone-700: #3d4c47;
+  --color-stone-900: #183e36;
+
+  --color-link: #a8432b;
+  --color-coral: #f28c6b;
+  --color-sun: #f4c95f;
+  --color-mint: #7cc4ad;
+}

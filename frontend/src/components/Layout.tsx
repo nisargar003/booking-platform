@@ -1,5 +1,6 @@
 import { Link, Outlet } from 'react-router'
 import { setSession, useSession } from '../auth/session'
+import { Brand } from './Brand'
 
 export function Layout() {
   const session = useSession()
@@ -9,7 +10,7 @@ export function Layout() {
       <header className="border-b border-stone-200 bg-white">
         <nav aria-label="Main" className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-5 px-4 py-3">
           {/* A provider's links don't fit beside the name on a phone, so they get their own row. */}
-          <Link to="/" className={`mr-auto font-semibold text-teal-900 ${session?.user.role === 'provider' ? 'w-full sm:w-auto' : ''}`}>Booking Platform</Link>
+          <Brand className={`mr-auto text-lg ${session?.user.role === 'provider' ? 'w-full sm:w-auto' : ''}`} />
           {session ? (
             <>
               {session.user.role === 'customer' && (

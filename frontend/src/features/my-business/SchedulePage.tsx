@@ -11,7 +11,7 @@ export function SchedulePage() {
           zone={provider.timeZone}
           zoneNote={`Times are shown in your business’s time zone (${provider.timeZone}).`}
           nameOf={(booking) => booking.customerName}
-          whenNothingUpcoming={<Link to="/provider/availability" className="font-medium text-teal-800 underline">Check your weekly hours</Link>}
+          whenNothingUpcoming={<Link to="/provider/availability" className="font-medium text-link underline">Check your weekly hours</Link>}
         />
       )}
     </WithMyProvider>

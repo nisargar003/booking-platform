@@ -48,7 +48,7 @@ function BookingDetails({ booking, zone, isCustomer }: { booking: Booking; zone:
 
   return (
     <>
-      <Link to={isCustomer ? '/bookings' : '/provider/schedule'} className="text-sm text-teal-800 underline">
+      <Link to={isCustomer ? '/bookings' : '/provider/schedule'} className="text-sm text-link underline">
         {isCustomer ? 'My bookings' : 'Schedule'}
       </Link>
       <h1 className="mt-3 text-2xl font-semibold wrap-anywhere">{isCustomer ? booking.providerName : booking.customerName}</h1>
@@ -63,7 +63,7 @@ function BookingDetails({ booking, zone, isCustomer }: { booking: Booking; zone:
       <CancelBooking booking={booking} canCancel={!cancelled && !started} />
       {isCustomer && (
         <p className="mt-6">
-          <Link to={`/providers/${booking.providerId}`} className="font-medium text-teal-800 underline">
+          <Link to={`/providers/${booking.providerId}`} className="font-medium text-link underline">
             Book another time with this provider
           </Link>
         </p>
@@ -91,11 +91,11 @@ function CancelBooking({ booking, canCancel }: { booking: Booking; canCancel: bo
   return (
     <div className="mt-6 max-w-md space-y-3">
       {cancel.isSuccess && (
-        <p role="status" className="rounded-md bg-teal-50 px-3 py-2 text-teal-900">The booking has been cancelled.</p>
+        <p role="status" className="rounded-2xl bg-teal-50 px-3 py-2 text-teal-900">The booking has been cancelled.</p>
       )}
       <FormError message={cancel.error ? errorMessage(cancel.error) : undefined} />
       {canCancel && (asking ? (
-        <div role="group" aria-labelledby="cancel-question" className="rounded-lg border border-stone-300 bg-white p-4">
+        <div role="group" aria-labelledby="cancel-question" className="rounded-2xl border border-stone-300 bg-white p-4">
           <p id="cancel-question" className="font-medium">Cancel this booking?</p>
           <p className="mt-1 text-sm text-stone-600">This can’t be undone, and someone else may take the time.</p>
           <div className="mt-3 flex flex-wrap gap-3">

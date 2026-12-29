@@ -47,7 +47,7 @@ async function register(user: UserEvent) {
   await user.type(screen.getByLabelText('Full name'), 'Asha Rao')
   await user.type(screen.getByLabelText('Email'), 'asha@example.test')
   await user.type(screen.getByLabelText('Password'), 'long-enough')
-  await user.click(screen.getByRole('button', { name: 'Create account' }))
+  await user.click(screen.getByRole('button', { name: 'Register' }))
 }
 
 test('registers a provider and starts their setup', async () => {

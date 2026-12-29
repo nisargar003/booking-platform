@@ -22,7 +22,7 @@ export function ProviderPage() {
   const { businessName, description, slotDurationMinutes } = provider.data
   return (
     <>
-      <Link to="/" className="text-sm text-teal-800 underline">All providers</Link>
+      <Link to="/" className="text-sm text-link underline">All providers</Link>
       <h1 className="mt-3 text-2xl font-semibold wrap-anywhere">{businessName}</h1>
       <p className="mt-1 text-sm text-stone-600">{slotDurationMinutes} min appointments</p>
       {description && <p className="mt-3 max-w-prose whitespace-pre-line wrap-anywhere">{description}</p>}

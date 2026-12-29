@@ -49,7 +49,7 @@ export function ProviderListPage() {
           placeholder="Search by business name"
           defaultValue={search}
           maxLength={100}
-          className="min-w-0 flex-1 rounded-md border border-stone-400 bg-white px-3 py-2 focus:outline-2 focus:outline-offset-1 focus:outline-teal-700"
+          className="min-w-0 flex-1 rounded-full border border-stone-300 bg-white px-5 py-2.5 focus:outline-2 focus:outline-offset-1 focus:outline-teal-700"
         />
         <button className={secondaryButton}>Search</button>
       </form>
@@ -63,7 +63,7 @@ export function ProviderListPage() {
             <p>
               {search ? `No providers match “${search}”.` : page > 1 ? 'There are no more providers.' : 'There are no providers yet.'}
               {(search || page > 1) && (
-                <button type="button" onClick={() => show('', 1)} className="ml-2 cursor-pointer font-medium text-teal-800 underline">
+                <button type="button" onClick={() => show('', 1)} className="ml-2 cursor-pointer font-medium text-link underline">
                   Show all providers
                 </button>
               )}
@@ -71,9 +71,9 @@ export function ProviderListPage() {
           ) : (
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {data.items.map((provider) => (
-                <li key={provider.id} className="relative flex flex-col rounded-lg border border-stone-300 bg-white p-4 focus-within:border-teal-700 hover:border-teal-700">
+                <li key={provider.id} className="relative flex flex-col rounded-2xl border border-stone-300 bg-white p-4 focus-within:border-teal-700 hover:border-teal-700">
                   <h2 className="font-semibold wrap-anywhere">
-                    <Link to={`/providers/${provider.id}`} className="after:absolute after:inset-0 after:rounded-lg">
+                    <Link to={`/providers/${provider.id}`} className="after:absolute after:inset-0 after:rounded-2xl">
                       {provider.businessName}
                     </Link>
                   </h2>

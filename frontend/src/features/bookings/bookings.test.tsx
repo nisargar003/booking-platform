@@ -115,7 +115,7 @@ test.each([403, 404])('hides a booking the API refuses with %i', async (status) 
 test('requires a customer login for the list', async () => {
   stubApi({})
   show('/bookings')
-  expect(screen.getByRole('heading', { name: 'Log in' })).toBeVisible()
+  expect(screen.getByRole('heading', { name: 'Hello again' })).toBeVisible()
 })
 
 test('sends providers away from the customer list', () => {
