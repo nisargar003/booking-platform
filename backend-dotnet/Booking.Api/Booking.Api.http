@@ -1,6 +1,122 @@
-@Booking.Api_HostAddress = http://localhost:5053
+# Sample requests for a locally running API. Setup steps are in the README.
+#
+# First time: send the requests from top to bottom.
+# Later: the accounts and profile already exist, so skip the "first time only"
+# requests, and send both logins before anything else (tokens last two hours).
 
-GET {{Booking.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+@host = http://localhost:5080/api
+@password = local-sample-only
 
-###
+### Register a provider (first time only)
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "sample.provider@example.test",
+  "password": "{{password}}",
+  "fullName": "Sample Provider",
+  "role": "provider"
+}
+
+### Register a customer (first time only)
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "sample.customer@example.test",
+  "password": "{{password}}",
+  "fullName": "Sample Customer",
+  "role": "customer"
+}
+
+### Log in as the provider
+# @name providerLogin
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "sample.provider@example.test",
+  "password": "{{password}}"
+}
+
+### Log in as the customer
+# @name customerLogin
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "sample.customer@example.test",
+  "password": "{{password}}"
+}
+
+### Who am I?
+GET {{host}}/auth/me
+Authorization: Bearer {{customerLogin.response.body.$.token}}
+
+### Create the provider's profile (first time only)
+POST {{host}}/providers
+Authorization: Bearer {{providerLogin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "businessName": "Sample Clinic",
+  "description": "Created from Booking.Api.http",
+  "timeZone": "Asia/Kolkata",
+  "slotDurationMinutes": 30
+}
+
+### Get the provider's own profile (later requests use its id)
+# @name myProvider
+GET {{host}}/providers/me
+Authorization: Bearer {{providerLogin.response.body.$.token}}
+
+### Replace the weekly hours (0 = Sunday; times are in the provider's time zone)
+PUT {{host}}/providers/{{myProvider.response.body.$.id}}/availability
+Authorization: Bearer {{providerLogin.response.body.$.token}}
+Content-Type: application/json
+
+[
+  { "dayOfWeek": 1, "startTime": "09:00", "endTime": "12:00" },
+  { "dayOfWeek": 1, "startTime": "13:00", "endTime": "17:00" },
+  { "dayOfWeek": 3, "startTime": "09:00", "endTime": "17:00" }
+]
+
+### Get the weekly hours
+GET {{host}}/providers/{{myProvider.response.body.$.id}}/availability
+
+### Search providers
+GET {{host}}/providers?search=clinic&page=1&pageSize=20
+
+### Get one provider
+GET {{host}}/providers/{{myProvider.response.body.$.id}}
+
+### List slots for the week starting tomorrow
+# @name slots
+GET {{host}}/providers/{{myProvider.response.body.$.id}}/slots?from={{$datetime "yyyy-MM-dd" 1 d}}&to={{$datetime "yyyy-MM-dd" 7 d}}
+
+### Book the first slot listed above (409 if it is already booked)
+# @name booking
+POST {{host}}/bookings
+Authorization: Bearer {{customerLogin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "providerId": "{{myProvider.response.body.$.id}}",
+  "startAt": "{{slots.response.body.$[0].startAt}}"
+}
+
+### List the customer's bookings
+GET {{host}}/bookings?status=confirmed&page=1&pageSize=20
+Authorization: Bearer {{customerLogin.response.body.$.token}}
+
+### List the provider's bookings
+GET {{host}}/bookings
+Authorization: Bearer {{providerLogin.response.body.$.token}}
+
+### Get the booking
+GET {{host}}/bookings/{{booking.response.body.$.id}}
+Authorization: Bearer {{customerLogin.response.body.$.token}}
+
+### Cancel the booking
+POST {{host}}/bookings/{{booking.response.body.$.id}}/cancel
+Authorization: Bearer {{customerLogin.response.body.$.token}}
