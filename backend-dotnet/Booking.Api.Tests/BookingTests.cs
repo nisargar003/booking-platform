@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
+using Booking.Api.Data;
 using Booking.Api.Dtos;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Booking.Api.Tests;
 
@@ -38,6 +41,32 @@ public class BookingTests(ApiFixture api)
         await (await customer.PostAsync(cancelUrl, null)).Expect(HttpStatusCode.Conflict);
 
         await (await Book(customer, provider.Id, slot.StartAt)).Expect(HttpStatusCode.Created);
+    }
+
+    [Fact]
+    public async Task A_booking_that_has_started_cannot_be_cancelled()
+    {
+        var (owner, provider) = await api.SignUpProvider();
+        var (customer, _) = await api.SignUp("customer");
+        var slot = (await Slots(provider.Id))[0];
+        var booking = await (await Book(customer, provider.Id, slot.StartAt)).Read<BookingDto>(HttpStatusCode.Created);
+        var url = $"/api/bookings/{booking.Id}";
+
+        // The API won't book the past, so move the booking there directly: started, not yet ended.
+        var startAt = DateTimeOffset.UtcNow.AddMinutes(-1);
+        using (var scope = api.Services.CreateScope())
+            await scope.ServiceProvider.GetRequiredService<AppDbContext>().Appointments
+                .Where(b => b.Id == booking.Id)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(b => b.StartAt, startAt)
+                    .SetProperty(b => b.EndAt, startAt.AddMinutes(30)));
+
+        foreach (var client in new[] { customer, owner })
+            await (await client.PostAsync($"{url}/cancel", null)).Expect(HttpStatusCode.Conflict);
+
+        var unchanged = await (await customer.GetAsync(url)).Read<BookingDto>(HttpStatusCode.OK);
+        Assert.Equal("confirmed", unchanged.Status);
+        Assert.Null(unchanged.CancelledAt);
     }
 
     [Fact]

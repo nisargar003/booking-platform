@@ -93,17 +93,22 @@ public class BookingsController(AppDbContext db) : ControllerBase
     {
         if (await CheckAccess(bookingId) is { } denied) return denied;
 
-        // Filtering on status means only one of two simultaneous cancels succeeds.
+        // Filtering here, not beforehand, means only one of two simultaneous cancels succeeds.
         var now = DateTimeOffset.UtcNow;
         var changed = await db.Appointments
-            .Where(b => b.Id == bookingId && b.Status == "confirmed")
+            .Where(b => b.Id == bookingId && b.Status == "confirmed" && b.StartAt > now)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(b => b.Status, "cancelled")
                 .SetProperty(b => b.CancelledAt, now));
 
-        return changed == 0
-            ? Problem("Booking is already cancelled.", statusCode: 409)
-            : Ok(await FindDto(bookingId));
+        var booking = await FindDto(bookingId);
+        if (changed > 0) return Ok(booking);
+
+        return Problem(
+            booking!.Status == "cancelled"
+                ? "Booking is already cancelled."
+                : "A booking that has already started can't be cancelled.",
+            statusCode: 409);
     }
 
     /// <summary>Null when the user is the booking's customer or provider, otherwise the error.</summary>

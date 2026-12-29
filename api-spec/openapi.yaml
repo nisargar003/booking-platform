@@ -319,6 +319,7 @@ paths:
       tags: [Bookings]
       operationId: cancelBooking
       summary: Cancel a booking (its customer or provider only)
+      description: Returns 409 if the booking is already cancelled or has already started.
       security: [{ bearerAuth: [] }]
       parameters:
         - $ref: "#/components/parameters/BookingId"
