@@ -336,6 +336,20 @@ export interface components {
         };
     };
     responses: {
+        /**
+         * @description Too many attempts. Login and register share a per-IP limit, and an email's
+         *     logins pause after repeated wrong passwords.
+         */
+        TooManyRequests: {
+            headers: {
+                /** @description Seconds to wait */
+                "Retry-After"?: number;
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["ProblemDetails"];
+            };
+        };
         /** @description Validation failed */
         BadRequest: {
             headers: {
@@ -418,6 +432,7 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             409: components["responses"]["Conflict"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     login: {
@@ -444,6 +459,7 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
+            429: components["responses"]["TooManyRequests"];
         };
     };
     getCurrentUser: {

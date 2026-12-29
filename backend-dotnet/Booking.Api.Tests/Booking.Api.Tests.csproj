@@ -13,7 +13,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Booking.Api\Booking.Api.csproj" />
-    <None Include="..\..\db\init\*.sql" LinkBase="db" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

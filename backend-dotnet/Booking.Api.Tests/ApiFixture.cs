@@ -2,9 +2,11 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Booking.Api.Data;
 using Booking.Api.Dtos;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Npgsql;
 using Testcontainers.PostgreSql;
 
 namespace Booking.Api.Tests;
@@ -22,12 +24,16 @@ public class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
     public async Task InitializeAsync()
     {
         await _db.StartAsync();
-        foreach (var file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "db"), "*.sql").Order())
-        {
-            var result = await _db.ExecScriptAsync(await File.ReadAllTextAsync(file));
-            if (result.ExitCode != 0 || result.Stderr.Contains("ERROR"))
-                throw new InvalidOperationException($"{file} failed: {result.Stderr}");
-        }
+        await Migrator.ApplyAsync(_db.GetConnectionString(), Path.Combine(AppContext.BaseDirectory, "db"));
+    }
+
+    /// <summary>Another database on the same server, for tests that change the schema.</summary>
+    public async Task<string> CreateEmptyDatabase()
+    {
+        var name = $"test_{Guid.NewGuid():N}";
+        var result = await _db.ExecScriptAsync($"CREATE DATABASE {name}");
+        if (result.ExitCode != 0) throw new InvalidOperationException(result.Stderr);
+        return new NpgsqlConnectionStringBuilder(_db.GetConnectionString()) { Database = name }.ConnectionString;
     }
 
     async Task IAsyncLifetime.DisposeAsync()

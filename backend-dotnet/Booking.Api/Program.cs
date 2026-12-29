@@ -38,6 +38,16 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 var app = builder.Build();
 
+// Development updates the database on start. Elsewhere, run the app with "migrate" first.
+var migrateOnly = args.Contains("migrate");
+if (migrateOnly || app.Environment.IsDevelopment())
+{
+    var ran = await Migrator.ApplyAsync(
+        app.Configuration.GetConnectionString("Default")!, Path.Combine(AppContext.BaseDirectory, "db"));
+    foreach (var name in ran) app.Logger.LogInformation("Applied database migration {Name}", name);
+    if (migrateOnly) return;
+}
+
 app.UseExceptionHandler();
 app.UseStatusCodePages(); // gives empty 401/403/404 responses a problem+json body
 

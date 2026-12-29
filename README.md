@@ -12,7 +12,7 @@ Appointment booking app: React + TypeScript frontend with an ASP.NET Core API an
 | `api-spec/openapi.yaml` | API contract, the source of truth for both sides |
 | `backend-dotnet/Booking.Api` | ASP.NET Core API |
 | `backend-dotnet/Booking.Api.Tests` | API tests |
-| `db/init` | Database schema |
+| `db/migrations` | Database schema, as numbered SQL files |
 | `frontend` | React app |
 
 ## What you need
@@ -25,7 +25,7 @@ Appointment booking app: React + TypeScript frontend with an ASP.NET Core API an
 
 Run these in PowerShell from the repository root.
 
-1. Start the database. The schema is created the first time it starts.
+1. Start the database. The API creates the tables when it first runs.
 
    ```powershell
    docker compose up -d
@@ -96,7 +96,19 @@ npm --prefix frontend run build
 npm --prefix frontend run generate:api
 ```
 
-**Database:** `db/init` only runs when the database is empty, so schema edits don't reach an existing one. To start again with an empty database, run the command below. **It permanently deletes all local data.**
+**Database:** to change the schema, add the next numbered file to `db/migrations`, such as `002_add_phone.sql`, then restart the API. It runs each new file once and keeps your data.
+
+- Never edit or renumber a file that has already run; add a new one.
+- Don't put `BEGIN` or `COMMIT` in a file. All new files apply together, or none do.
+- Update the classes in `Booking.Api/Models` to match.
+
+On your PC this happens whenever the API starts. On a server, run the published app with `migrate` before starting the new version:
+
+```powershell
+dotnet Booking.Api.dll migrate
+```
+
+To start again with an empty database, run the commands below. **They permanently delete all local data.**
 
 ```powershell
 docker compose down -v
